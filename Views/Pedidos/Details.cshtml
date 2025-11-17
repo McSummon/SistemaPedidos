@@ -1,0 +1,71 @@
+@model RestauranteApp.Models.Pedido
+@using RestauranteApp.Models
+@{
+    Layout = "_Layout";
+}
+<h1>Pedido #@Model.Id</h1>
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Cliente</h5>
+                <p><strong>@Model.Cliente?.Nome</strong><br />
+                @Model.Cliente?.Endereco<br />
+                @Model.Cliente?.Telefone</p>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Itens</h5>
+                <table class="table">
+                    <thead><tr><th>Produto</th><th>Qtd</th><th>Preço</th><th>Subtotal</th></tr></thead>
+                    <tbody>
+                    @foreach (var i in Model.Itens)
+                    {
+                        <tr>
+                            <td>@i.Produto?.Nome</td>
+                            <td>@i.Quantidade</td>
+                            <td>@i.PrecoUnitario.ToString("C")</td>
+                            <td>@((i.Quantidade * i.PrecoUnitario).ToString("C"))</td>
+                        </tr>
+                    }
+                    </tbody>
+                    <tfoot>
+                        <tr><th colspan="3" class="text-end">Total</th><th>R$ @Model.Total.ToString("N2")</th></tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Status do Pedido</h5>
+                <p>Status atual: <strong>@Model.Status.GetDisplayName()</strong></p>
+                <form method="post" asp-action="AtualizarStatus" asp-route-id="@Model.Id" class="d-flex gap-2 flex-wrap">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <select name="status" class="form-select w-auto">
+                        @foreach (StatusPedido s in Enum.GetValues(typeof(StatusPedido)))
+                        {
+                            <option value="@((int)s)" selected="@(Model.Status == (StatusPedido)s)">@s.GetDisplayName()</option>
+                        }
+                    </select>
+                    <button class="btn btn-outline-primary">Atualizar</button>
+                </form>
+            </div>
+        </div>
+
+        @if (Model.Entrega != null)
+        {
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Entrega</h5>
+                    <p>Status: <strong>@Model.Entrega.Status.GetDisplayName()</strong></p>
+                    <p>Entregador: @Model.Entrega.EntregadorNome (@Model.Entrega.EntregadorTelefone)</p>
+                    <p>Previsão: @Model.Entrega.PrevisaoEntrega?.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</p>
+                    <a class="btn btn-outline-secondary" asp-controller="Entregas" asp-action="Edit" asp-route-id="@Model.Entrega.Id">Editar Entrega</a>
+                </div>
+            </div>
+        }
+    </div>
+</div>

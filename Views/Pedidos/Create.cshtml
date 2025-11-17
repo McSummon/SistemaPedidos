@@ -1,0 +1,109 @@
+@model RestauranteApp.ViewModels.PedidoCreateViewModel
+@using RestauranteApp.Models
+@{
+    Layout = "_Layout";
+}
+<h1>Novo Pedido</h1>
+<form id="pedidoForm" method="post" asp-action="Create">
+    <div class="mb-3">
+        <label class="form-label">Cliente</label>
+        <select name="ClienteId" class="form-select" asp-items="Model.Clientes">
+            <option value="">Selecione</option>
+        </select>
+    </div>
+    <h5>Itens</h5>
+    <div id="itens"></div>
+    <button type="button" id="addItem" class="btn btn-outline-primary mb-3">Adicionar item</button>
+    <div class="mb-3">
+        <strong>Total: R$ <span id="total">0,00</span></strong>
+    </div>
+    <button class="btn btn-success">Salvar Pedido</button>
+    <a asp-action="Index" class="btn btn-secondary">Voltar</a>
+</form>
+<div id="produtos-data" data-produtos='@Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Produtos))'></div>
+@section Scripts {
+    <script>
+        (function(){
+            const produtos = JSON.parse(document.getElementById('produtos-data').dataset.produtos || "[]");
+            const itensDiv = document.getElementById('itens');
+            const totalSpan = document.getElementById('total');
+
+            function fmt(v){
+                return (v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            }
+
+            function calcTotal(){
+                let total = 0;
+                document.querySelectorAll('.item-row').forEach(row => {
+                    const precoUnitario = parseFloat(row.querySelector('.preco-unitario').value) || 0;
+                    const qtd = parseInt(row.querySelector('.qtd').value) || 0;
+                    const subtotal = precoUnitario * qtd;
+
+                    // Atualiza o subtotal da linha
+                    row.querySelector('.subtotal').textContent = fmt(subtotal);
+
+                    total += subtotal;
+                });
+                totalSpan.textContent = fmt(total);
+            }
+
+            function addRow(){
+                const row = document.createElement('div');
+                row.className = 'row g-2 align-items-end item-row mb-2';
+                row.innerHTML = `
+                    <div class="col-md-5">
+                        <label class="form-label">Produto</label>
+                        <select class="form-select produto-select">
+                            <option value="">Selecione</option>
+                            ${produtos.map(p => `<option data-preco="${p.Preco || 0}" value="${p.Id}">${p.Nome} - R$ ${fmt(p.Preco)}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Qtd</label>
+                        <input type="number" min="1" value="1" class="form-control qtd"/>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Preço Unit.</label>
+                        <input type="text" class="form-control preco-unitario" value="0" readonly/>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Subtotal</label>
+                        <div class="form-control-plaintext fw-bold">R$ <span class="subtotal">0,00</span></div>
+                    </div>
+                    <div class="col-md-1">
+                        <button type="button" class="btn btn-outline-danger btn-sm remove">Remover</button>
+                    </div>
+                    <input type="hidden" name="Itens[${document.querySelectorAll('.item-row').length}].ProdutoId" class="produtoId"/>
+                    <input type="hidden" name="Itens[${document.querySelectorAll('.item-row').length}].Quantidade" class="quantidadeHidden" value="1"/>
+                `;
+                itensDiv.appendChild(row);
+
+                const select = row.querySelector('.produto-select');
+                const precoInput = row.querySelector('.preco-unitario');
+                const qtdInput = row.querySelector('.qtd');
+                const prodHidden = row.querySelector('.produtoId');
+                const qtdHidden = row.querySelector('.quantidadeHidden');
+
+                select.addEventListener('change', () => {
+                    const opt = select.selectedOptions[0];
+                    precoInput.value = opt ? (opt.dataset.preco || 0) : 0;
+                    prodHidden.value = select.value;
+                    calcTotal();
+                });
+
+                qtdInput.addEventListener('input', () => {
+                    qtdHidden.value = qtdInput.value;
+                    calcTotal();
+                });
+
+                row.querySelector('.remove').addEventListener('click', () => {
+                    row.remove();
+                    calcTotal();
+                });
+            }
+
+            document.getElementById('addItem').addEventListener('click', addRow);
+            addRow();
+        })();
+    </script>
+}

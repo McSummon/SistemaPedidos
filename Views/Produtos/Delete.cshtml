@@ -1,0 +1,10 @@
+@model RestauranteApp.Models.Produto
+@{
+    Layout = "_Layout";
+}
+<h1>Excluir Produto</h1>
+<div class="alert alert-warning">Tem certeza que deseja excluir <strong>@Model.Nome</strong>?</div>
+<form method="post">
+    <button class="btn btn-danger">Confirmar</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+</form>

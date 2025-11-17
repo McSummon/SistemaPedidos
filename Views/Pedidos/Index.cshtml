@@ -1,0 +1,27 @@
+@using RestauranteApp.Models
+@model IEnumerable<RestauranteApp.Models.Pedido>
+@{
+    Layout = "_Layout";
+}
+<h1>Pedidos</h1>
+<a class="btn btn-primary mb-3" asp-action="Create">Novo Pedido</a>
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>#</th><th>Cliente</th><th>Data</th><th>Status</th><th>Total</th><th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var p in Model)
+        {
+            <tr>
+                <td>@p.Id</td>
+                <td>@p.Cliente?.Nome</td>
+                <td>@p.DataCriacao.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                <td>@p.Status.GetDisplayName()</td>
+                <td>R$ @p.Total.ToString("N2")</td>
+                <td><a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@p.Id">Detalhes</a></td>
+            </tr>
+        }
+    </tbody>
+</table>

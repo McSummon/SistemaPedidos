@@ -1,0 +1,28 @@
+@model IEnumerable<RestauranteApp.Models.Entrega>
+@using RestauranteApp.Models
+@{
+    Layout = "_Layout";
+}
+<h1>Entregas</h1>
+<table class="table table-hover">
+    <thead>
+        <tr><th>#</th><th>Pedido</th><th>Cliente</th><th>Status</th><th>Saída</th><th>Previsto</th><th>Entrega</th><th></th></tr>
+    </thead>
+    <tbody>
+    @foreach (var e in Model)
+    {
+        <tr>
+            <td>@e.Id</td>
+            <td>@e.PedidoId</td>
+            <td>@e.Pedido?.Cliente?.Nome</td>
+            <td>@e.Status.GetDisplayName()</td>
+            <td>@e.DataSaida?.ToLocalTime().ToString("dd/MM HH:mm")</td>
+            <td>@e.PrevisaoEntrega?.ToLocalTime().ToString("dd/MM HH:mm")</td>
+            <td>@e.DataEntrega?.ToLocalTime().ToString("dd/MM HH:mm")</td>
+            <td class="text-end">
+                <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@e.Id">Editar</a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

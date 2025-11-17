@@ -1,0 +1,23 @@
+@model IEnumerable<RestauranteApp.Models.Produto>
+@{
+    Layout = "_Layout";
+}
+<h1>Cardápio</h1>
+<div class="row" id="menu">
+@foreach (var p in Model)
+{
+    <div class="col-md-3 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">@p.Nome</h5>
+                <p class="card-text text-muted">@p.Descricao</p>
+                <span class="badge bg-secondary">@p.Categoria</span>
+                <p class="mt-2 fw-bold">R$ @p.Preco.ToString("N2")</p>
+            </div>
+        </div>
+    </div>
+}
+</div>
+<div class="alert alert-info mt-3">
+    Para fazer um pedido, vá em <a asp-controller="Pedidos" asp-action="Create">Novo Pedido</a>.
+</div>
